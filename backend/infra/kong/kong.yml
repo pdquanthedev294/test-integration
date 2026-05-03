@@ -1,0 +1,139 @@
+_format_version: "3.0"
+_transform: true
+
+consumers:
+  - username: noah-client
+    keyauth_credentials:
+      - key: noah-secret-key
+
+services:
+  # =========================================================
+  # ORDER API
+  # =========================================================
+  - name: order-api-service
+    url: http://order_api:8000/api/orders
+    routes:
+      - name: order-api-route
+        paths:
+          - /orders
+          - /api/orders
+        strip_path: true
+        methods:
+          - POST
+          - OPTIONS
+    plugins:
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          hide_credentials: false
+
+      - name: rate-limiting
+        config:
+          minute: 10
+          policy: local
+
+      - name: cors
+        config:
+          origins:
+            - http://localhost:5173
+            - http://localhost:3000
+          methods:
+            - GET
+            - POST
+            - OPTIONS
+          headers:
+            - Accept
+            - Content-Type
+            - Authorization
+            - apikey
+          exposed_headers:
+            - X-RateLimit-Limit-Minute
+            - X-RateLimit-Remaining-Minute
+          credentials: true
+          max_age: 3600
+
+  # =========================================================
+  # REPORT SERVICE
+  # =========================================================
+  - name: report-service
+    url: http://report_service:8000/api/report
+    routes:
+      - name: report-route
+        paths:
+          - /report
+          - /api/report
+        strip_path: true
+        methods:
+          - GET
+          - OPTIONS
+    plugins:
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          hide_credentials: false
+
+      - name: rate-limiting
+        config:
+          minute: 10
+          policy: local
+
+      - name: cors
+        config:
+          origins:
+            - http://localhost:5173
+            - http://localhost:3000
+          methods:
+            - GET
+            - POST
+            - OPTIONS
+          headers:
+            - Accept
+            - Content-Type
+            - Authorization
+            - apikey
+          exposed_headers:
+            - X-RateLimit-Limit-Minute
+            - X-RateLimit-Remaining-Minute
+          credentials: true
+          max_age: 3600
+
+  # =========================================================
+  # REALTIME SERVICE
+  # Client connect:
+  #   ws://localhost:8000/realtime/ws
+  # =========================================================
+  - name: realtime-service
+    url: http://realtime_service:8000
+    routes:
+      - name: realtime-route
+        paths:
+          - /realtime
+        strip_path: false
+        methods:
+          - GET
+          - OPTIONS
+    plugins:
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          hide_credentials: false
+
+      - name: cors
+        config:
+          origins:
+            - http://localhost:5173
+            - http://localhost:3000
+          methods:
+            - GET
+            - POST
+            - OPTIONS
+          headers:
+            - Accept
+            - Content-Type
+            - Authorization
+            - apikey
+          credentials: true
+          max_age: 3600

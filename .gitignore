@@ -1,0 +1,39 @@
+# ===============================
+# ENV FILE
+# ===============================
+.env
+
+# ===============================
+# PYTHON CACHE
+# ===============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ===============================
+# DATA FOLDERS (LEGACY FILES)
+# ===============================
+data/input/
+data/processed/
+
+# ===============================
+# MYSQL INIT FILE (KHÔNG PUSH)
+# ===============================
+backend/infra/mysql/init.sql
+
+# ===============================
+# OS FILES
+# ===============================
+.DS_Store
+Thumbs.db
+
+# ===============================
+# VIRTUAL ENV (nếu có)
+# ===============================
+venv/
+.env/
+
+PROJECT_DOCUMENTATION.md
+PROJECT_DOCUMENTATION_FULL.md
+GROUP_PROJECT_DOCUMENT.md

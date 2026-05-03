@@ -1,0 +1,131 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/infra/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./backend/infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+
+  legacy_adapter:
+    build:
+      context: ./backend
+      dockerfile: services/legacy_adapter/Dockerfile
+    depends_on:
+      - mysql
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ./data/input:/app/input
+      - ./data/processed:/app/processed
+
+  order_api:
+    build:
+      context: ./backend
+      dockerfile: services/order_api/Dockerfile
+    depends_on:
+      - mysql
+      - rabbitmq
+      - realtime_service
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+      RABBIT_HOST: rabbitmq
+      RABBIT_QUEUE: order_queue
+      
+      REALTIME_EVENT_URL: http://realtime_service:8000/internal/events/new-order
+    expose:
+      - "8000"
+
+  order_worker:
+    build:
+      context: ./backend
+      dockerfile: services/order_worker/Dockerfile
+    depends_on:
+      - mysql
+      - rabbitmq
+      - postgres
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      RABBIT_HOST: rabbitmq
+      RABBIT_QUEUE: order_queue
+
+  report_service:
+    build:
+      context: ./backend
+      dockerfile: services/report_service/Dockerfile
+    depends_on:
+      - mysql
+      - postgres
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    expose:
+      - "8000"
+
+  realtime_service:
+    build:
+      context: ./backend
+      dockerfile: services/realtime_service/Dockerfile
+    expose:
+      - "8000"
+
+  kong:
+    image: kong:3.6
+    container_name: kong-gateway
+    depends_on:
+      - order_api
+      - report_service
+      - realtime_service
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: "off"
+    volumes:
+      - ./backend/infra/kong/kong.yml:/etc/kong/kong.yml:ro
+    ports:
+      - "8000:8000"    
+volumes:
+  mysql_data:
+  pg_data:
