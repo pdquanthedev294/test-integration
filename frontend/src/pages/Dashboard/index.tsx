@@ -65,7 +65,7 @@ function RealtimeStatusCard({
   pendingRealtimeCount: number
 }) {
   return (
-    <div className="p-4 border rounded-lg bg-card">
+    <div className="p-4 border rounded-lg bg-card border-border">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-xs text-muted-foreground">Realtime status</div>
@@ -180,25 +180,26 @@ export const Dashboard = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <StatCard title="Total orders" value={data?.total_orders ?? 0} />
-        <StatCard title="Paid orders" value={paidOrders} />
-        <StatCard title="Pending orders" value={pendingOrders} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4 border-border">
+        <StatCard title="Total orders" value={data?.total_orders ?? 0} className="border-border"/>
+        <StatCard title="Paid orders" value={paidOrders} className="border-border"/>
+        <StatCard title="Pending orders" value={pendingOrders} className="border-border"/>
         <RealtimeStatusCard
           connected={connected}
           pendingRealtimeCount={pendingRealtimeCount}
+          
         />
       </div>
 
       {/* Last realtime event */}
       {lastEvent && (
-        <div className="p-4 border rounded-lg bg-card">
+        <div className="p-4 border rounded-lg bg-card border-border">
           <div className="flex items-center gap-2 mb-2">
             <Zap className="w-4 h-4 text-blue-600" />
             <div className="font-medium">Last realtime order</div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground md:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground md:grid-cols-5 border-border">
             <div>
               Order ID: <span className="font-medium text-foreground">{lastEvent.order_id}</span>
             </div>
@@ -219,7 +220,7 @@ export const Dashboard = () => {
       )}
 
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 border-border">
         <div className="text-sm text-muted-foreground">
           Page <b>{page}</b> / <b>{totalPages}</b>
         </div>
@@ -268,11 +269,11 @@ export const Dashboard = () => {
       </div>
 
       {/* Orders table */}
-      <div className="border rounded-lg bg-card">
-        <div className="px-4 py-3 font-medium border-b">Orders (stitched)</div>
+      <div className="border rounded-lg bg-card border-border">
+        <div className="px-4 py-3 font-medium border-b ">Orders (stitched)</div>
 
-        <Table>
-          <TableHeader>
+        <Table className="border-border">
+          <TableHeader className="border-border">
             <TableRow className="border-border">
               <TableHead>Order ID</TableHead>
               <TableHead>User</TableHead>
@@ -285,10 +286,10 @@ export const Dashboard = () => {
             </TableRow>
           </TableHeader>
 
-          <TableBody>
+          <TableBody className="border-border">
             {!orders.length ? (
-              <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
+              <TableRow className="border-border">
+                <TableCell colSpan={8} className="text-center text-muted-foreground border-border">
                   No data
                 </TableCell>
               </TableRow>
@@ -315,7 +316,7 @@ export const Dashboard = () => {
       </div>
 
       {/* Revenue by user */}
-      <div className="border rounded-lg bg-card">
+      <div className="border rounded-lg bg-card border-border">
         <div className="px-4 py-3 font-medium border-b">Revenue by user</div>
 
         <Table>

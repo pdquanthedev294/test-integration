@@ -125,7 +125,19 @@ services:
     volumes:
       - ./backend/infra/kong/kong.yml:/etc/kong/kong.yml:ro
     ports:
-      - "8000:8000"    
+      - "8000:8000"   
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    command: npm run dev -- --host
+    depends_on:
+      - kong
+      
 volumes:
   mysql_data:
   pg_data:
